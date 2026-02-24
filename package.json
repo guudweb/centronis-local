@@ -1,0 +1,64 @@
+{
+  "name": "centronis-server",
+  "version": "1.0.0",
+  "description": "Centronis - Servidor de Gestión Escolar",
+  "main": "src/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "build:linux": "electron-builder --linux",
+    "build:win": "electron-builder --win",
+    "build:all": "electron-builder --linux --win"
+  },
+  "build": {
+    "appId": "com.centronis.server",
+    "productName": "Centronis Server",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../school-api",
+        "to": "backend",
+        "filter": [
+          "src/**/*",
+          "drizzle/**/*",
+          "drizzle.config.js",
+          "package.json",
+          "package-lock.json",
+          "node_modules/**/*",
+          "!node_modules/.cache/**"
+        ]
+      },
+      {
+        "from": "../school-frontend-v2/dist",
+        "to": "frontend"
+      }
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "assets/icon.png"
+    },
+    "linux": {
+      "target": [
+        { "target": "AppImage", "arch": ["x64", "arm64"] },
+        { "target": "deb", "arch": ["x64", "arm64"] }
+      ],
+      "icon": "assets/icon.png",
+      "category": "Education"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  }
+}

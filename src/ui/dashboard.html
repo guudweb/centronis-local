@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centronis Server</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc; color: #1e293b; padding: 24px;
+    }
+    .header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+    .logo {
+      width: 48px; height: 48px; background: #3B82F6; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 24px; font-weight: 700;
+    }
+    .header h1 { font-size: 22px; font-weight: 700; }
+    .header small { color: #64748b; font-size: 13px; display: block; }
+    .card {
+      background: white; border-radius: 12px; padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 16px;
+    }
+    .card h2 { font-size: 14px; font-weight: 600; color: #64748b; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+    .status-dot.green { background: #22c55e; }
+    .status-dot.yellow { background: #f59e0b; }
+    .status-dot.red { background: #ef4444; }
+    .ip-list { list-style: none; }
+    .ip-list li {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid #f1f5f9;
+    }
+    .ip-list li:last-child { border-bottom: none; }
+    .ip-url { font-family: monospace; font-size: 15px; font-weight: 600; color: #3B82F6; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+      border-radius: 8px; border: none; cursor: pointer; font-size: 13px; font-weight: 500;
+    }
+    .btn-primary { background: #3B82F6; color: white; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-secondary { background: #f1f5f9; color: #475569; }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .copy-btn { padding: 4px 10px; font-size: 12px; }
+    .log { font-family: monospace; font-size: 12px; color: #64748b; max-height: 200px; overflow-y: auto; background: #f8fafc; border-radius: 8px; padding: 12px; }
+    .log p { margin: 2px 0; }
+    .info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+    .info-label { color: #64748b; font-size: 14px; }
+    .info-value { font-weight: 500; font-size: 14px; }
+    .actions { display: flex; gap: 8px; margin-top: 16px; }
+    #loading { text-align: center; padding: 40px; }
+    .spinner { border: 3px solid #e2e8f0; border-top: 3px solid #3B82F6; border-radius: 50%; width: 32px; height: 32px; animation: spin 1s linear infinite; margin: 0 auto 16px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">C</div>
+    <div>
+      <h1>Centronis Server</h1>
+      <small>Panel de administraci&oacute;n del servidor</small>
+    </div>
+  </div>
+
+  <div id="loading" class="card">
+    <div class="spinner"></div>
+    <p>Iniciando servidor...</p>
+    <p id="loading-detail" style="color:#94a3b8; font-size:13px; margin-top:8px;"></p>
+  </div>
+
+  <div id="dashboard" style="display:none;">
+    <!-- Status -->
+    <div class="card">
+      <h2>Estado del Servidor</h2>
+      <p><span id="status-dot" class="status-dot green"></span> <span id="status-text">En ejecuci&oacute;n</span></p>
+    </div>
+
+    <!-- Access URLs -->
+    <div class="card">
+      <h2>Direcci&oacute;n de Acceso</h2>
+      <p style="color:#64748b; font-size:13px; margin-bottom:12px;">
+        Comparte esta direcci&oacute;n con los usuarios para que accedan desde su navegador:
+      </p>
+      <ul class="ip-list" id="ip-list"></ul>
+      <p style="color:#94a3b8; font-size:12px; margin-top:8px;">
+        Los dispositivos deben estar conectados a la misma red WiFi/LAN.
+      </p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card">
+      <h2>Acciones R&aacute;pidas</h2>
+      <div class="actions">
+        <button class="btn btn-primary" id="btn-open-browser">Abrir en Navegador</button>
+        <button class="btn btn-secondary" id="btn-open-folder">Abrir Carpeta de Datos</button>
+      </div>
+    </div>
+
+    <!-- Server Info -->
+    <div class="card">
+      <h2>Informaci&oacute;n</h2>
+      <div class="info-row">
+        <span class="info-label">Puerto</span>
+        <span class="info-value" id="info-port">3000</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Base de datos</span>
+        <span class="info-value" id="info-db" style="font-size:12px; font-family:monospace;"></span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Versi&oacute;n</span>
+        <span class="info-value" id="info-version">1.0.0</span>
+      </div>
+    </div>
+
+    <!-- Logs -->
+    <div class="card">
+      <h2>Registro de Actividad</h2>
+      <div class="log" id="log-container">
+        <p>Esperando actividad...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const loading = document.getElementById('loading')
+    const loadingDetail = document.getElementById('loading-detail')
+    const dashboard = document.getElementById('dashboard')
+    const ipList = document.getElementById('ip-list')
+    const logContainer = document.getElementById('log-container')
+    let serverPort = 3000
+
+    function addLog(msg) {
+      const p = document.createElement('p')
+      const time = new Date().toLocaleTimeString()
+      p.textContent = '[' + time + '] ' + msg
+      logContainer.appendChild(p)
+      logContainer.scrollTop = logContainer.scrollHeight
+    }
+
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text)
+    }
+
+    window.centronis.onBackendStatus(function(data) {
+      loadingDetail.textContent = data.message
+      addLog(data.message)
+
+      if (data.state === 'error') {
+        document.getElementById('status-dot').className = 'status-dot red'
+        document.getElementById('status-text').textContent = 'Error'
+      }
+    })
+
+    window.centronis.onServerReady(function(data) {
+      serverPort = data.port
+      loading.style.display = 'none'
+      dashboard.style.display = 'block'
+
+      document.getElementById('info-port').textContent = data.port
+      document.getElementById('info-db').textContent = data.dbPath
+      document.getElementById('info-version').textContent = window.centronis.getVersion()
+
+      ipList.innerHTML = ''
+      addIPEntry('Este equipo', 'http://localhost:' + data.port)
+
+      data.ips.forEach(function(ip) {
+        addIPEntry(ip.name, 'http://' + ip.address + ':' + data.port)
+      })
+
+      addLog('Servidor listo en puerto ' + data.port)
+    })
+
+    window.centronis.onServerError(function(msg) {
+      loading.style.display = 'none'
+      dashboard.style.display = 'block'
+      document.getElementById('status-dot').className = 'status-dot red'
+      document.getElementById('status-text').textContent = 'Error: ' + msg
+      addLog('ERROR: ' + msg)
+    })
+
+    function addIPEntry(label, url) {
+      var li = document.createElement('li')
+      li.innerHTML =
+        '<div>' +
+          '<span style="color:#64748b; font-size:12px;">' + label + '</span><br>' +
+          '<span class="ip-url">' + url + '</span>' +
+        '</div>' +
+        '<button class="btn btn-secondary copy-btn" data-url="' + url + '">Copiar</button>'
+      li.querySelector('.copy-btn').addEventListener('click', function() {
+        copyToClipboard(this.getAttribute('data-url'))
+      })
+      ipList.appendChild(li)
+    }
+
+    document.getElementById('btn-open-browser').addEventListener('click', function() {
+      window.centronis.openInBrowser('http://localhost:' + serverPort)
+    })
+
+    document.getElementById('btn-open-folder').addEventListener('click', function() {
+      window.centronis.openDataFolder()
+    })
+  </script>
+</body>
+</html>

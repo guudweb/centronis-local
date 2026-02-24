@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centronis - Configuraci&oacute;n Inicial</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc; color: #1e293b; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; padding: 32px 24px;
+    }
+    .logo {
+      width: 56px; height: 56px; background: #3B82F6; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 28px; font-weight: 700; margin-bottom: 16px;
+    }
+    h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; text-align: center; }
+    .subtitle { color: #64748b; font-size: 14px; margin-bottom: 24px; text-align: center; }
+    .steps {
+      display: flex; gap: 8px; margin-bottom: 28px; width: 100%; max-width: 440px;
+    }
+    .step-bar {
+      flex: 1; height: 4px; border-radius: 2px; background: #e2e8f0; transition: background 0.3s;
+    }
+    .step-bar.active { background: #3B82F6; }
+    .step-bar.done { background: #22c55e; }
+    .card {
+      background: white; border-radius: 12px; padding: 28px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1); width: 100%; max-width: 440px;
+    }
+    .card h2 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .card .desc { color: #64748b; font-size: 13px; margin-bottom: 20px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 5px; color: #475569; }
+    .form-group label span.req { color: #ef4444; }
+    .form-group input {
+      width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px;
+      font-size: 14px; outline: none; transition: border-color 0.2s;
+    }
+    .form-group input:focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+    .form-group input.error { border-color: #ef4444; }
+    .form-group .hint { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    .form-group .error-msg { font-size: 12px; color: #ef4444; margin-top: 4px; display: none; }
+    .btn-row { display: flex; gap: 8px; margin-top: 24px; }
+    .btn {
+      flex: 1; padding: 11px 20px; border-radius: 8px; border: none; cursor: pointer;
+      font-size: 14px; font-weight: 500; transition: background 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: #3B82F6; color: white; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+    .btn-secondary { background: #f1f5f9; color: #475569; }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .spinner-sm {
+      width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .alert {
+      padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none;
+    }
+    .alert-error { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    /* Success screen */
+    .success { text-align: center; padding: 20px 0; }
+    .success-icon {
+      width: 64px; height: 64px; background: #dcfce7; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px; font-size: 32px;
+    }
+    .success h2 { font-size: 18px; margin-bottom: 8px; }
+    .success p { color: #64748b; font-size: 14px; line-height: 1.5; }
+    .success .detail {
+      background: #f8fafc; border-radius: 8px; padding: 12px 16px;
+      margin-top: 16px; text-align: left; font-size: 13px;
+    }
+    .success .detail .row { display: flex; justify-content: space-between; padding: 4px 0; }
+    .success .detail .label { color: #64748b; }
+    .success .detail .value { font-weight: 500; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="logo">C</div>
+  <h1>Configuraci&oacute;n Inicial</h1>
+  <p class="subtitle">Configura tu servidor Centronis por primera vez</p>
+
+  <div class="steps">
+    <div class="step-bar active" id="bar1"></div>
+    <div class="step-bar" id="bar2"></div>
+  </div>
+
+  <div class="alert alert-error" id="alert"></div>
+
+  <!-- Step 1: Institution -->
+  <div class="card" id="step1">
+    <h2>Datos de la Instituci&oacute;n</h2>
+    <p class="desc">Ingresa el nombre de tu escuela o colegio.</p>
+    <div class="form-group">
+      <label>Nombre de la Instituci&oacute;n <span class="req">*</span></label>
+      <input type="text" id="inst-name" placeholder="Ej: Colegio San Jos&eacute;" autofocus>
+      <p class="error-msg" id="inst-name-err">El nombre es requerido</p>
+    </div>
+    <div class="form-group">
+      <label>C&oacute;digo (opcional)</label>
+      <input type="text" id="inst-code" placeholder="Ej: CSJ-001">
+      <p class="hint">Se generar&aacute; autom&aacute;ticamente si lo dejas vac&iacute;o.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-next">Siguiente</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Admin Account -->
+  <div class="card hidden" id="step2">
+    <h2>Cuenta de Administrador</h2>
+    <p class="desc">Crea la cuenta del administrador del sistema.</p>
+    <div class="form-group">
+      <label>Nombre <span class="req">*</span></label>
+      <input type="text" id="admin-fname" placeholder="Nombre">
+    </div>
+    <div class="form-group">
+      <label>Apellido</label>
+      <input type="text" id="admin-lname" placeholder="Apellido">
+    </div>
+    <div class="form-group">
+      <label>Correo electr&oacute;nico <span class="req">*</span></label>
+      <input type="email" id="admin-email" placeholder="admin@escuela.com">
+      <p class="error-msg" id="admin-email-err">Ingresa un email v&aacute;lido</p>
+    </div>
+    <div class="form-group">
+      <label>Contrase&ntilde;a <span class="req">*</span></label>
+      <input type="password" id="admin-pass" placeholder="M&iacute;nimo 6 caracteres">
+      <p class="error-msg" id="admin-pass-err">M&iacute;nimo 6 caracteres</p>
+    </div>
+    <div class="form-group">
+      <label>Confirmar Contrase&ntilde;a <span class="req">*</span></label>
+      <input type="password" id="admin-pass2" placeholder="Repite la contrase&ntilde;a">
+      <p class="error-msg" id="admin-pass2-err">Las contrase&ntilde;as no coinciden</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="btn-back">Atr&aacute;s</button>
+      <button class="btn btn-primary" id="btn-submit">Configurar Sistema</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Success -->
+  <div class="card hidden" id="step3">
+    <div class="success">
+      <div class="success-icon">&#10003;</div>
+      <h2>Sistema Configurado</h2>
+      <p>Tu servidor Centronis est&aacute; listo para usar.</p>
+      <div class="detail" id="success-detail"></div>
+      <p style="color:#94a3b8; font-size:12px; margin-top:16px;" id="countdown">
+        Abriendo panel de control en 3 segundos...
+      </p>
+    </div>
+  </div>
+
+  <script>
+    var port = window.centronis.getPort()
+    var baseURL = 'http://localhost:' + port
+
+    // Elements
+    var step1 = document.getElementById('step1')
+    var step2 = document.getElementById('step2')
+    var step3 = document.getElementById('step3')
+    var bar1 = document.getElementById('bar1')
+    var bar2 = document.getElementById('bar2')
+    var alert = document.getElementById('alert')
+
+    function showAlert(msg) {
+      alert.textContent = msg
+      alert.style.display = 'block'
+    }
+    function hideAlert() {
+      alert.style.display = 'none'
+    }
+    function showError(id) {
+      document.getElementById(id).style.display = 'block'
+      document.getElementById(id).previousElementSibling.classList.add('error')
+    }
+    function clearErrors() {
+      var msgs = document.querySelectorAll('.error-msg')
+      for (var i = 0; i < msgs.length; i++) {
+        msgs[i].style.display = 'none'
+      }
+      var inputs = document.querySelectorAll('input.error')
+      for (var i = 0; i < inputs.length; i++) {
+        inputs[i].classList.remove('error')
+      }
+      hideAlert()
+    }
+
+    // Step 1 → Step 2
+    document.getElementById('btn-next').addEventListener('click', function() {
+      clearErrors()
+      var name = document.getElementById('inst-name').value.trim()
+      if (!name) {
+        showError('inst-name-err')
+        return
+      }
+      step1.classList.add('hidden')
+      step2.classList.remove('hidden')
+      bar1.className = 'step-bar done'
+      bar2.className = 'step-bar active'
+      document.getElementById('admin-fname').focus()
+    })
+
+    // Step 2 → Step 1
+    document.getElementById('btn-back').addEventListener('click', function() {
+      clearErrors()
+      step2.classList.add('hidden')
+      step1.classList.remove('hidden')
+      bar1.className = 'step-bar active'
+      bar2.className = 'step-bar'
+    })
+
+    // Submit
+    document.getElementById('btn-submit').addEventListener('click', async function() {
+      clearErrors()
+      var valid = true
+
+      var fname = document.getElementById('admin-fname').value.trim()
+      var email = document.getElementById('admin-email').value.trim()
+      var pass = document.getElementById('admin-pass').value
+      var pass2 = document.getElementById('admin-pass2').value
+
+      if (!email || !/\S+@\S+\.\S+/.test(email)) {
+        showError('admin-email-err')
+        valid = false
+      }
+      if (!pass || pass.length < 6) {
+        showError('admin-pass-err')
+        valid = false
+      }
+      if (pass !== pass2) {
+        showError('admin-pass2-err')
+        valid = false
+      }
+      if (!valid) return
+
+      var btn = document.getElementById('btn-submit')
+      btn.disabled = true
+      btn.innerHTML = '<div class="spinner-sm"></div> Configurando...'
+
+      try {
+        var response = await fetch(baseURL + '/api/v1/setup/init', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            institution_name: document.getElementById('inst-name').value.trim(),
+            institution_code: document.getElementById('inst-code').value.trim() || undefined,
+            admin_email: email,
+            admin_password: pass,
+            admin_first_name: fname || undefined,
+            admin_last_name: document.getElementById('admin-lname').value.trim() || undefined,
+          }),
+        })
+
+        var data = await response.json()
+
+        if (!response.ok || !data.success) {
+          var errMsg = (data.errors && data.errors[0]) || data.message || 'Error desconocido'
+          showAlert(errMsg)
+          btn.disabled = false
+          btn.textContent = 'Configurar Sistema'
+          return
+        }
+
+        // Success
+        step2.classList.add('hidden')
+        step3.classList.remove('hidden')
+        bar2.className = 'step-bar done'
+        hideAlert()
+
+        var detail = document.getElementById('success-detail')
+        detail.innerHTML =
+          '<div class="row"><span class="label">Instituci&oacute;n</span><span class="value">' + data.data.institution.name + '</span></div>' +
+          '<div class="row"><span class="label">Administrador</span><span class="value">' + data.data.admin.email + '</span></div>'
+
+        // Notify Electron
+        window.centronis.setupComplete({
+          institutionSlug: data.data.institution.slug,
+          institutionName: data.data.institution.name,
+        })
+
+      } catch (err) {
+        showAlert('Error de conexi&oacute;n: ' + err.message)
+        btn.disabled = false
+        btn.textContent = 'Configurar Sistema'
+      }
+    })
+
+    // Enter key navigation
+    document.getElementById('inst-name').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') document.getElementById('btn-next').click()
+    })
+    document.getElementById('admin-pass2').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') document.getElementById('btn-submit').click()
+    })
+  </script>
+</body>
+</html>
